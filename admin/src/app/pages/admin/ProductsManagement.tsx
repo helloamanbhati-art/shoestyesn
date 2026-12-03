@@ -39,6 +39,7 @@ import {
 import { buildProductShareUrl } from '../../utils/productShareLink.mjs';
 import { optimizeMediaForUpload } from '../../utils/optimizeMediaForUpload';
 import { getCloudinaryImageUrl } from '../../utils/cloudinaryImage';
+import { mapAdminProductInventory } from '../../utils/adminProductInventory.mjs';
 
 const STOREFRONT_URL = 'https://sarojinishoestyle.com';
 
@@ -57,7 +58,7 @@ interface ProductVariant {
 
 interface OutfitComponent { componentId: string; name: string; availableSizes: string[]; }
 
-const FOOTWEAR_SIZES = ['36', '37', '38', '39', '40', '41'];
+const FOOTWEAR_SIZES = ['35', '36', '37', '38', '39', '40', '41'];
 const WOMENS_FOOTWEAR_TYPES = [
   'Sneakers',
   'Flats',
@@ -142,6 +143,7 @@ useEffect(() => {
       setIsLoadingProducts(true);
       const data = await adminRequest<any[]>('/api/v1/admin/products?limit=500', { cache: 'no-store' });
       const mapped = (data || []).map((p: any) => {
+        const inventory = mapAdminProductInventory(p);
         // Handle brand - could be string, object, or missing
         let brandName = '';
         if (typeof p.brand === 'string') {
@@ -167,7 +169,7 @@ useEffect(() => {
           image: p.image,
           images: p.images || [],
           colors: p.colors || [],
-          variants: (p.variants || []).map((v: any) => ({
+          variants: inventory.variants.map((v: any) => ({
             variantId: v.variantId || v._id || '',
             variantName: v.variantName || v.name || 'Default',
             images: Array.isArray(v.images)
@@ -177,20 +179,21 @@ useEffect(() => {
                   sortOrder: img.sortOrder ?? 0,
                 }))
               : [],
+            sizeStock: v.sizeStock,
           })),
           description: p.description,
           soldBy: p.soldBy,
           clothingType: p.clothingType || '',
           availableSizes: p.availableSizes || [],
           outfitComponents: p.outfitComponents || [],
-          inStock: p.inStock ?? true,
+          inStock: inventory.inStock,
           isNewArrival: p.isNewArrival === true,
           compareAtPrice: p.compareAtPrice || 0,
           shippingWeightKg: p.shippingWeightKg || 0,
           shippingLengthCm: p.shippingLengthCm || 0,
           shippingBreadthCm: p.shippingBreadthCm || 0,
           shippingHeightCm: p.shippingHeightCm || 0,
-          stock: p.stock || { available: 0 },
+          stock: inventory.stock,
           sizeStock: p.sizeStock || [],
         };
       });

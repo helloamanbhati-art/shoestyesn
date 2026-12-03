@@ -15,7 +15,7 @@ test('women size guide includes EU, UK, India, and foot length conversions', () 
     assert.match(storeInformation, new RegExp(heading.replace(/[()]/g, '\\$&')));
   }
 
-  assert.equal(WOMEN_SHOE_SIZE_ROWS[0].footLength, '22.5');
+  assert.equal(WOMEN_SHOE_SIZE_ROWS[0].footLength, '22.0');
   assert.equal(WOMEN_SHOE_SIZE_ROWS.find((row) => row.eu === '39')?.india, '6');
   assert.equal(WOMEN_SHOE_SIZE_ROWS.at(-1)?.footLength, '27.5');
 });
@@ -32,7 +32,7 @@ test('legacy footwear sizes are presented as EU sizes', () => {
 });
 
 test('the selectable EU values come from the same women size guide', () => {
-  assert.deepEqual(WOMEN_SHOE_SIZE_ROWS.map((row) => row.eu), ['36', '37', '38', '39', '40', '41', '42', '43']);
+  assert.deepEqual(WOMEN_SHOE_SIZE_ROWS.map((row) => row.eu), ['35', '36', '37', '38', '39', '40', '41', '42', '43']);
   assert.match(productDetail, /getFootwearSizeOptions\(availableSizes/);
   assert.match(productDetail, /WomenSizeGuideDialog/);
 });
@@ -44,6 +44,7 @@ test('EU conversion is applied to footwear without changing clothing sizes', () 
 
 test('footwear size options show the full store range and mark missing sizes unavailable', () => {
   assert.deepEqual(getFootwearSizeOptions(['35', '37', '5', '41']), [
+    { eu: '35', storedSize: '35', available: true, quantity: null },
     { eu: '36', storedSize: null, available: false, quantity: null },
     { eu: '37', storedSize: '37', available: true, quantity: null },
     { eu: '38', storedSize: '5', available: true, quantity: null },
@@ -58,7 +59,8 @@ test('size inventory quantities control storefront availability', () => {
     { size: '35', available: 2 },
     { size: '36', available: 0 },
   ]);
-  assert.deepEqual(options.slice(0, 1), [
+  assert.deepEqual(options.slice(0, 2), [
+    { eu: '35', storedSize: '35', available: true, quantity: 2 },
     { eu: '36', storedSize: '36', available: false, quantity: 0 },
   ]);
 });
@@ -70,6 +72,7 @@ test('the selected size inventory caps the purchasable quantity', () => {
     { size: '37', available: 4 },
   ]);
 
+  assert.equal(getSizeQuantityLimit('35', options), 1);
   assert.equal(getSizeQuantityLimit('36', options), 1);
   assert.equal(getSizeQuantityLimit('37', options), 4);
   assert.equal(getSizeQuantityLimit(null, options), 10);

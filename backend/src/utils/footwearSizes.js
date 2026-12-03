@@ -1,4 +1,4 @@
-const FOOTWEAR_SIZES = Object.freeze(['36', '37', '38', '39', '40', '41']);
+const FOOTWEAR_SIZES = Object.freeze(['35', '36', '37', '38', '39', '40', '41']);
 const FOOTWEAR_SIZE_SET = new Set(FOOTWEAR_SIZES);
 
 function filterSupportedFootwearSizes(sizes) {

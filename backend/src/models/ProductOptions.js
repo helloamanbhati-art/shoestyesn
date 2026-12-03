@@ -10,7 +10,7 @@ const productOptionsSchema = new mongoose.Schema(
     },
     sizes: {
       type: [String],
-      default: ["36", "37", "38", "39", "40", "41"],
+      default: ["35", "36", "37", "38", "39", "40", "41"],
     },
     clothingTypes: {
       type: [String],

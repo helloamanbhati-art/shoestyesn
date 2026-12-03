@@ -35,7 +35,7 @@ export interface Product {
 }
 
 // Version bumps intentionally invalidate older partial catalogs saved by previous loaders.
-const PRODUCT_CACHE_KEY = 'shoe-style-storefront-products-v6';
+const PRODUCT_CACHE_KEY = 'shoe-style-storefront-products-v7';
 const PRODUCT_CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const INITIAL_PRODUCT_PAGE_SIZE = 24;
 const PRODUCT_REFRESH_INTERVAL_MS = 5 * 60_000;
@@ -91,9 +91,7 @@ const transformProduct = (product: any): Product => {
     description: product.description || product.shortDescription || '',
     shortDescription: product.shortDescription || '',
     soldBy: product.soldBy || 'piece',
-    availableSizes: Array.isArray(product.availableSizes)
-      ? product.availableSizes.filter((size: unknown) => String(size).trim() !== '35')
-      : [],
+    availableSizes: Array.isArray(product.availableSizes) ? product.availableSizes : [],
     clothingType: product.clothingType || '',
     inStock: product.inStock !== false,
     compareAtPrice: product.compareAtPrice || 0,

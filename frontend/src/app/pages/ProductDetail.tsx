@@ -119,9 +119,7 @@ export function ProductDetail() {
           throw new Error('Product data not found');
         }
 
-        let availableSizes = Array.isArray(productData.availableSizes)
-          ? productData.availableSizes.filter((size: unknown) => String(size).trim() !== '35')
-          : [];
+        let availableSizes = Array.isArray(productData.availableSizes) ? productData.availableSizes : [];
 
         // Legacy per-piece products may not have sizes stored directly on the
         // product. Fall back to the public admin-managed size options so the
@@ -178,9 +176,7 @@ export function ProductDetail() {
           isFlatPrice: productData.isFlatPrice ?? false,
           availableSizes,
           stock: productData.stock || { available: 0 },
-          sizeStock: Array.isArray(productData.sizeStock)
-            ? productData.sizeStock.filter((entry: { size?: unknown }) => String(entry.size).trim() !== '35')
-            : [],
+          sizeStock: Array.isArray(productData.sizeStock) ? productData.sizeStock : [],
           outfitComponents: Array.isArray(productData.outfitComponents) ? productData.outfitComponents : [],
           clothingType: productData.clothingType || '',
           inStock: productData.inStock !== false,

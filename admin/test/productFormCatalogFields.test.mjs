@@ -26,9 +26,8 @@ test('product form omits generic fields that do not apply to this catalog', () =
   assert.match(source, /brand: editingProduct\?\.brand \|\| 'Shoe Fashion'/);
 });
 
-test('footwear products provide EU sizes 36 through 41 without size 35', () => {
-  assert.match(source, /FOOTWEAR_SIZES = \['36', '37', '38', '39', '40', '41'\]/);
-  assert.doesNotMatch(source, /FOOTWEAR_SIZES = \[[^\]]*'35'/);
+test('footwear products provide EU sizes 35 through 41', () => {
+  assert.match(source, /FOOTWEAR_SIZES = \['35', '36', '37', '38', '39', '40', '41'\]/);
   assert.doesNotMatch(source, /FOOTWEAR_SIZES = \['3', '4', '5', '6', '7', '8'\]/);
   assert.match(source, /Use 0 when sold out/);
   assert.doesNotMatch(source, /Add full outfit/);
