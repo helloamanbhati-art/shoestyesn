@@ -66,3 +66,12 @@ test('mobile gallery automatically advances while visible and pauses during touc
   assert.match(cardSource, /onTouchEnd=\{startMobileGalleryAutoplay\}/);
   assert.match(cardSource, /prefers-reduced-motion: reduce/);
 });
+
+test('credit-saving gallery slots show a stable placeholder instead of an image without a source', () => {
+  assert.match(cardSource, /function DeferredGalleryImage/);
+  assert.match(cardSource, /aria-busy=\{active && !hasLoaded/);
+  assert.match(cardSource, /active \? \(/);
+  assert.match(cardSource, /onLoad=\{\(\) => setHasLoaded\(true\)\}/);
+  assert.match(cardSource, /onError=\{\(\) => setHasFailed\(true\)\}/);
+  assert.doesNotMatch(cardSource, /src=\{index === activeImageIndex \? getCloudinaryImageUrl\(media, 480\) : undefined\}/);
+});

@@ -17,6 +17,59 @@ interface ProductCardProps {
   badge?: string;
 }
 
+interface DeferredGalleryImageProps {
+  active: boolean;
+  src: string;
+  alt: string;
+  ariaLabel?: string;
+  eager?: boolean;
+  containerClassName: string;
+  imageClassName?: string;
+}
+
+function DeferredGalleryImage({
+  active,
+  src,
+  alt,
+  ariaLabel,
+  eager = false,
+  containerClassName,
+  imageClassName = '',
+}: DeferredGalleryImageProps) {
+  const [hasLoaded, setHasLoaded] = useState(false);
+  const [hasFailed, setHasFailed] = useState(false);
+
+  return (
+    <div
+      className={`relative overflow-hidden bg-muted ${containerClassName}`}
+      aria-busy={active && !hasLoaded && !hasFailed}
+    >
+      <span
+        aria-hidden="true"
+        className={`absolute inset-0 bg-gradient-to-br from-muted via-background/45 to-muted transition-opacity duration-300 ${active && !hasLoaded && !hasFailed ? 'animate-pulse opacity-100' : 'opacity-0'}`}
+      />
+      {active ? (
+        !hasFailed && (
+          <img
+            src={src}
+            alt={alt}
+            aria-label={ariaLabel}
+            loading={eager ? 'eager' : 'lazy'}
+            fetchPriority={eager ? 'high' : 'auto'}
+            decoding="async"
+            draggable={false}
+            onLoad={() => setHasLoaded(true)}
+            onError={() => setHasFailed(true)}
+            className={`h-full w-full select-none object-cover transition-opacity duration-300 ${hasLoaded ? 'opacity-100' : 'opacity-0'} ${imageClassName}`}
+          />
+        )
+      ) : (
+        <span aria-hidden="true" className="block h-full w-full bg-muted" />
+      )}
+    </div>
+  );
+}
+
 export function ProductCard({ product, priority = false, variant = 'catalog', badge }: ProductCardProps) {
   const navigate = useNavigate();
   const { addToCart } = useCart();
@@ -151,7 +204,7 @@ export function ProductCard({ product, priority = false, variant = 'catalog', ba
               {galleryMedia.map((media, index) => isVideoMediaUrl(media) ? (
                 <video key={media} src={index === activeImageIndex ? media : undefined} poster={cardPoster ? getCloudinaryImageUrl(cardPoster, 480) : undefined} aria-label={`Image ${index + 1} of ${galleryMedia.length}`} muted loop autoPlay={index === activeImageIndex} playsInline preload="none" className="h-full w-full shrink-0 snap-center select-none object-cover" />
               ) : (
-                <img key={media} src={index === activeImageIndex ? getCloudinaryImageUrl(media, 480) : undefined} alt={index === 0 ? product.name : `${product.name}, view ${index + 1}`} aria-label={`Image ${index + 1} of ${galleryMedia.length}`} loading={priority && index === 0 ? 'eager' : 'lazy'} fetchPriority={priority && index === 0 ? 'high' : 'auto'} decoding="async" draggable={false} className="h-full w-full shrink-0 snap-center select-none object-cover" />
+                <DeferredGalleryImage key={media} active={index === activeImageIndex} src={getCloudinaryImageUrl(media, 480)} alt={index === 0 ? product.name : `${product.name}, view ${index + 1}`} ariaLabel={`Image ${index + 1} of ${galleryMedia.length}`} eager={priority && index === 0} containerClassName="h-full w-full shrink-0 snap-center" />
               ))}
             </div>
 
@@ -159,7 +212,7 @@ export function ProductCard({ product, priority = false, variant = 'catalog', ba
               {galleryMedia.map((media, index) => isVideoMediaUrl(media) ? (
                 <video key={media} src={index === activeImageIndex ? media : undefined} poster={cardPoster ? getCloudinaryImageUrl(cardPoster, 480) : undefined} aria-label={`${product.name} product video ${index + 1}`} muted loop autoPlay={index === activeImageIndex} playsInline preload="none" className={`absolute inset-0 h-full w-full select-none object-cover transition-opacity duration-300 ${index === activeImageIndex ? 'opacity-100' : 'opacity-0'}`} />
               ) : (
-                <img key={media} src={index === activeImageIndex ? getCloudinaryImageUrl(media, 480) : undefined} alt={index === 0 ? product.name : ''} loading={priority && index === 0 ? 'eager' : 'lazy'} fetchPriority={priority && index === 0 ? 'high' : 'auto'} decoding="async" className={`absolute inset-0 h-full w-full select-none object-cover transition duration-300 ${index === activeImageIndex ? 'opacity-100' : 'opacity-0'} ${isEditorial && galleryMedia.length === 1 ? 'group-hover:scale-[1.025]' : ''}`} />
+                <DeferredGalleryImage key={media} active={index === activeImageIndex} src={getCloudinaryImageUrl(media, 480)} alt={index === 0 ? product.name : ''} eager={priority && index === 0} containerClassName={`absolute inset-0 h-full w-full transition-opacity duration-300 ${index === activeImageIndex ? 'opacity-100' : 'pointer-events-none opacity-0'}`} imageClassName={isEditorial && galleryMedia.length === 1 ? 'transition-transform duration-300 group-hover:scale-[1.025]' : ''} />
               ))}
             </div>
 

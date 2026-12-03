@@ -28,7 +28,7 @@
   <meta name="twitter:image:alt" content="Jai Mata Di Shoe Style logo" />
 
   <link rel="icon" type="image/png" href="/shoe-style-logo.png" />
-  <link rel="preload" as="image" href="/new-collection-poster.svg" fetchpriority="high" />
+  <link rel="preload" as="image" href="/shoe-style-logo.svg" fetchpriority="high" />
   <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
   <link rel="dns-prefetch" href="https://res.cloudinary.com" />
 
@@ -44,7 +44,7 @@
 
     .storefront-boot {
       min-height: 100vh;
-      padding: 20px 0 0;
+      background: #fff;
       font-family: Arial, sans-serif;
       color: #171717;
     }
@@ -53,42 +53,109 @@
       display: flex;
       height: 72px;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      padding: 0 24px;
       border-bottom: 1px solid #eee;
     }
 
     .storefront-boot-header img {
-      width: 150px;
+      width: 132px;
       height: auto;
     }
 
-    .storefront-boot-hero {
-      display: block;
-      width: min(100%, 1760px);
+    .storefront-boot-nav-placeholder {
+      width: 24px;
+      height: 18px;
+      border-top: 2px solid #222;
+      border-bottom: 2px solid #222;
+    }
+
+    .storefront-boot-actions {
+      display: flex;
+      gap: 14px;
+    }
+
+    .storefront-boot-actions span {
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid #222;
+      border-radius: 50%;
+    }
+
+    .storefront-boot-skeleton {
+      width: min(100% - 32px, 1180px);
       margin: 0 auto;
+      padding: 32px 0 48px;
     }
 
-    .storefront-boot-hero img {
-      display: block;
+    .storefront-boot-image,
+    .storefront-boot-line,
+    .storefront-boot-panel {
+      background: #f4f4f4;
+      animation: storefront-boot-pulse 1.5s ease-in-out infinite;
+    }
+
+    .storefront-boot-image {
       width: 100%;
-      height: min(67vw, 650px);
-      min-height: 360px;
-      object-fit: cover;
+      aspect-ratio: 4 / 5;
     }
 
-    @media (max-width: 767px) {
-      .storefront-boot { padding-top: 0; }
-      .storefront-boot-header { height: 68px; }
-      .storefront-boot-hero img { height: auto; min-height: 0; aspect-ratio: 395 / 366; }
+    .storefront-boot-details {
+      padding-top: 40px;
+    }
+
+    .storefront-boot-line {
+      height: 13px;
+      margin-bottom: 20px;
+    }
+
+    .storefront-boot-line.is-short { width: 25%; }
+    .storefront-boot-line.is-title { width: 75%; height: 40px; }
+    .storefront-boot-line.is-price { width: 34%; height: 28px; }
+    .storefront-boot-panel { width: 100%; height: 82px; margin-top: 18px; }
+
+    @keyframes storefront-boot-pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .58; }
+    }
+
+    @media (min-width: 768px) {
+      .storefront-boot-skeleton {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(320px, .75fr);
+        gap: 56px;
+      }
+
+      .storefront-boot-image { aspect-ratio: 4 / 5; }
+      .storefront-boot-details { padding-top: 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .storefront-boot-image,
+      .storefront-boot-line,
+      .storefront-boot-panel { animation: none; }
     }
   </style>
 </head>
 
 <body>
   <div id="root">
-    <main class="storefront-boot" aria-label="Shoe Style storefront">
-      <header class="storefront-boot-header"><img src="/shoe-style-logo.svg" alt="Shoe Style" fetchpriority="high" /></header>
-      <div class="storefront-boot-hero"><img src="/new-collection-poster.svg" alt="Explore the new Shoe Style collection" fetchpriority="high" /></div>
+    <main class="storefront-boot" role="status" aria-label="Loading Shoe Style" aria-busy="true">
+      <header class="storefront-boot-header">
+        <span class="storefront-boot-nav-placeholder" aria-hidden="true"></span>
+        <img src="/shoe-style-logo.svg" alt="Shoe Style" fetchpriority="high" />
+        <span class="storefront-boot-actions" aria-hidden="true"><span></span><span></span></span>
+      </header>
+      <div class="storefront-boot-skeleton" aria-hidden="true">
+        <div class="storefront-boot-image"></div>
+        <div class="storefront-boot-details">
+          <div class="storefront-boot-line is-short"></div>
+          <div class="storefront-boot-line is-title"></div>
+          <div class="storefront-boot-line is-price"></div>
+          <div class="storefront-boot-panel"></div>
+          <div class="storefront-boot-line is-price"></div>
+        </div>
+      </div>
     </main>
   </div>
   <script type="module" src="/src/main.tsx"></script>
