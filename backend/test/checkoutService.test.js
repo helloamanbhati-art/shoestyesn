@@ -1,9 +1,13 @@
 const test = require('node:test');
+const { mock } = require('node:test');
 const assert = require('node:assert/strict');
+const shiprocketService = require('../src/services/shiprocketService');
+const taxService = require('../src/services/taxService');
 
 const {
   CheckoutError,
   buildOrderItems,
+  quoteCart,
 } = require('../src/services/checkoutService');
 
 function product(overrides = {}) {
@@ -75,4 +79,44 @@ test('checkout validates size quantity against the selected variant', () => {
     variantId: 'red',
   }]);
   assert.equal(item.selectedVariant.variantId, 'red');
+});
+
+test('Shiprocket freight is added to the server-authoritative checkout total', async () => {
+  mock.method(shiprocketService, 'buildParcel', () => ({ weight: 1, length: 20, breadth: 15, height: 10 }));
+  mock.method(shiprocketService, 'checkServiceability', async () => ({
+    available: true,
+    couriers: [{ courierId: 10, name: 'Test Courier', rate: 85, etd: '3 days' }],
+    selected: { courierId: 10, name: 'Test Courier', rate: 85, etd: '3 days' },
+  }));
+  mock.method(taxService, 'getOrderTax', async () => 0);
+
+  try {
+    const quote = await quoteCart([{
+      product: product(), quantity: 1, selectedSize: 'M', variantId: 'default',
+    }], 'Rajasthan', '', null, '302001');
+
+    assert.equal(quote.subtotal, 1050);
+    assert.equal(quote.shippingCost, 85);
+    assert.equal(quote.total, 1135);
+    assert.equal(quote.deliveryPincode, '302001');
+  } finally {
+    mock.restoreAll();
+  }
+});
+
+test('checkout cannot continue when Shiprocket finds no courier for the PIN code', async () => {
+  mock.method(shiprocketService, 'buildParcel', () => ({ weight: 1, length: 20, breadth: 15, height: 10 }));
+  mock.method(shiprocketService, 'checkServiceability', async () => ({ available: false, couriers: [], selected: null }));
+  mock.method(taxService, 'getOrderTax', async () => 0);
+
+  try {
+    await assert.rejects(
+      quoteCart([{
+        product: product(), quantity: 1, selectedSize: 'M', variantId: 'default',
+      }], 'Rajasthan', '', null, '000000'),
+      (error) => error instanceof CheckoutError && error.code === 'DELIVERY_UNAVAILABLE',
+    );
+  } finally {
+    mock.restoreAll();
+  }
 });

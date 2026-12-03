@@ -17,10 +17,10 @@ export function getCheckoutSubmitState(input: CheckoutSubmitStateInput) {
     return { disabled: true, message: 'Verifying prices and availability…' };
   }
   if (!input.formComplete) {
-    return { disabled: false, message: 'Complete all required delivery details to continue.' };
+    return { disabled: true, message: 'Complete all required delivery details to continue.' };
   }
   if (!input.quoteReady) {
-    return { disabled: false, message: 'We could not verify this checkout. Tap the button to try again.' };
+    return { disabled: true, message: 'Enter a serviceable PIN code so Shiprocket can calculate delivery.' };
   }
-  return { disabled: false, message: 'Prices and availability are verified by the server.' };
+  return { disabled: false, message: 'PIN code, delivery charge, and total are verified by Shiprocket.' };
 }

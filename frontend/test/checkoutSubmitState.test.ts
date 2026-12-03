@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import { getCheckoutSubmitState } from '../src/app/checkout/checkoutSubmitState.ts';
 
-test('incomplete delivery details do not leave the payment button disabled without explanation', () => {
+test('payment stays disabled until all required delivery details are complete', () => {
   const state = getCheckoutSubmitState({
     formComplete: false,
     quoteReady: false,
@@ -12,11 +12,11 @@ test('incomplete delivery details do not leave the payment button disabled witho
     isSyncing: false,
   });
 
-  assert.equal(state.disabled, false);
+  assert.equal(state.disabled, true);
   assert.match(state.message, /complete.*delivery details/i);
 });
 
-test('a failed or missing quote remains retryable and explains the problem', () => {
+test('payment stays disabled when Shiprocket has not returned a quote', () => {
   const state = getCheckoutSubmitState({
     formComplete: true,
     quoteReady: false,
@@ -25,8 +25,8 @@ test('a failed or missing quote remains retryable and explains the problem', () 
     isSyncing: false,
   });
 
-  assert.equal(state.disabled, false);
-  assert.match(state.message, /could not verify/i);
+  assert.equal(state.disabled, true);
+  assert.match(state.message, /Shiprocket.*calculate delivery/i);
 });
 
 test('payment is temporarily disabled only during active quote, cart, or order work', () => {

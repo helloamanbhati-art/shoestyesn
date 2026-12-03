@@ -14,6 +14,7 @@ import { usePageTitle } from '../hooks/usePageTitle';
 import { clearGuestData, loadGuestCheckoutProfile, saveGuestCheckoutProfile, saveGuestOrderToken } from '../guest/guestStorage';
 import { clearBuyNowItem, loadBuyNowItem } from '../checkout/buyNowStorage';
 import { getCheckoutSubmitState } from '../checkout/checkoutSubmitState';
+import { isCheckoutQuoteReady } from '../checkout/checkoutQuoteState';
 import { getEuShoeSize, isFootwearProduct } from '../utils/womenShoeSizes';
 import { getCloudinaryImageUrl } from '../utils/cloudinaryImage';
 
@@ -71,6 +72,7 @@ export function Checkout() {
   const [isQuoting, setIsQuoting] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const idempotencyKey = useRef(createIdempotencyKey());
+  const quoteRequestId = useRef(0);
   const skipNextGuestSave = useRef(false);
   const phoneField = getDeliveryPhoneField(customer?.phone);
   const checkoutSelections = useMemo<GuestCartSelection[]>(() => checkoutItems.map((item) => ({
@@ -110,8 +112,10 @@ export function Checkout() {
   }, [customer]);
 
   useEffect(() => {
+    const requestId = ++quoteRequestId.current;
     if (!isComplete(form) || checkoutItems.length === 0) {
       setQuote(null);
+      setIsQuoting(false);
       return;
     }
     const timer = window.setTimeout(() => {
@@ -120,12 +124,17 @@ export function Checkout() {
         ? quoteCheckout(addressFrom(form))
         : quoteCheckout(addressFrom(form), undefined, checkoutSelections, isBuyNow ? 'buyNow' : undefined);
       void request
-        .then(setQuote)
+        .then((nextQuote) => {
+          if (quoteRequestId.current === requestId) setQuote(nextQuote);
+        })
         .catch((error) => {
+          if (quoteRequestId.current !== requestId) return;
           setQuote(null);
           toast.error(error instanceof Error ? error.message : 'Could not calculate checkout total');
         })
-        .finally(() => setIsQuoting(false));
+        .finally(() => {
+          if (quoteRequestId.current === requestId) setIsQuoting(false);
+        });
     }, 400);
     return () => window.clearTimeout(timer);
   }, [checkoutItems.length, checkoutSelections, form, isAuthenticated, isBuyNow, quoteRefreshKey]);
@@ -157,9 +166,10 @@ export function Checkout() {
     const fallbackTotal = isBuyNow ? selectionTotal : totalPrice;
     return quote || { subtotal: fallbackTotal, discount: 0, tax: 0, shippingCost: 0, total: fallbackTotal };
   }, [isBuyNow, quote, selectionTotal, totalPrice]);
+  const quoteReady = isCheckoutQuoteReady(quote, form.zip);
   const submitState = getCheckoutSubmitState({
     formComplete: isComplete(form),
-    quoteReady: Boolean(quote),
+    quoteReady,
     isQuoting,
     isProcessing,
     isSyncing,
@@ -180,8 +190,8 @@ export function Checkout() {
       toast.info('Please wait while we verify prices and availability.');
       return;
     }
-    if (!quote) {
-      toast.error('Checkout could not be verified. Check your delivery details and try again.');
+    if (!quoteReady || !quote) {
+      toast.error('Shiprocket has not verified the delivery charge for this PIN code yet.');
       return;
     }
     setIsProcessing(true);
@@ -314,7 +324,9 @@ export function Checkout() {
               <Price label="Subtotal" value={displayed.subtotal} />
               {displayed.discount > 0 && <Price label="Discount" value={-displayed.discount} />}
               <Price label="Tax" value={displayed.tax} />
-              <Price label="Shiprocket delivery" value={displayed.shippingCost} />
+              {quoteReady
+                ? <Price label="Shiprocket delivery" value={displayed.shippingCost} />
+                : <div className="flex justify-between gap-4 text-sm"><span className="text-muted-foreground">Shiprocket delivery</span><span className="text-right">Calculated after PIN verification</span></div>}
               {quote?.delivery?.courier && <p className="text-xs text-muted-foreground">Rate from {quote.delivery.courier} for PIN {quote.delivery.pincode}.</p>}
               {quote?.delivery?.estimatedDelivery && <p className="text-xs text-muted-foreground">Estimated delivery: {quote.delivery.estimatedDelivery}</p>}
               <div className="flex justify-between border-t pt-3 font-semibold text-lg"><span>Total</span><span>₹{displayed.total.toLocaleString('en-IN')}</span></div>
