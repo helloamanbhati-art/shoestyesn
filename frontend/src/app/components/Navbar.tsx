@@ -26,6 +26,10 @@ export function Navbar({ onCartIconReady }: NavbarProps) {
   const navigate = useNavigate();
   const { customer, status, isAuthenticated, openLogin, logout } = useAuth();
   const cartButtonRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const searchMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuRef = useRef<HTMLElement>(null);
+  const wasMenuOpen = useRef(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(() => window.scrollY > 72);
@@ -55,6 +59,25 @@ export function Navbar({ onCartIconReady }: NavbarProps) {
     window.addEventListener('keydown', close);
     return () => window.removeEventListener('keydown', close);
   }, [menuOpen, accountOpen]);
+  useEffect(() => {
+    if (menuOpen) {
+      const previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      window.requestAnimationFrame(() => mobileMenuRef.current?.querySelector<HTMLAnchorElement>('a')?.focus());
+      wasMenuOpen.current = true;
+      return () => { document.body.style.overflow = previousOverflow; };
+    }
+    if (wasMenuOpen.current) {
+      (isScrolled ? searchMenuButtonRef.current : menuButtonRef.current)?.focus();
+      wasMenuOpen.current = false;
+    }
+  }, [menuOpen, isScrolled]);
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1280px)');
+    const closeOnDesktop = (event: MediaQueryListEvent) => { if (event.matches) setMenuOpen(false); };
+    desktop.addEventListener('change', closeOnDesktop);
+    return () => desktop.removeEventListener('change', closeOnDesktop);
+  }, []);
 
   const handleLogout = async () => {
     try { await logout(); setAccountOpen(false); toast.success('You are signed out.'); }
@@ -67,10 +90,13 @@ export function Navbar({ onCartIconReady }: NavbarProps) {
     navigate(term ? `/?search=${encodeURIComponent(term)}` : '/');
   };
 
+  const toggleMenu = () => { setAccountOpen(false); setMenuOpen((open) => !open); };
+  const closeMenu = () => setMenuOpen(false);
+
   return <header className={`storefront-header ${isScrolled ? 'is-searching' : ''}`}>
     <div className="storefront-accent"/>
     <div className="storefront-brand-row">
-      <button type="button" className="storefront-menu-button" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="mobile-menu">{menuOpen ? <X/> : <Menu/>}</button>
+      <button ref={menuButtonRef} type="button" className="storefront-menu-button" onClick={toggleMenu} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="mobile-menu">{menuOpen ? <X/> : <Menu/>}</button>
       <Link to="/" className="storefront-logo" aria-label="Jai Mata Di Shoe Style home"><ShoeStyleLogo/></Link>
       <nav className="storefront-nav" aria-label="Main navigation">{fixedLinks.map((link) => <Link key={link.label} to={link.href} className={link.accent ? 'is-accent' : ''}>{link.label}</Link>)}</nav>
       <form className="storefront-header-search-inline" role="search" onSubmit={submitSearch}>
@@ -86,6 +112,7 @@ export function Navbar({ onCartIconReady }: NavbarProps) {
       </div>
     </div>
     <form className="storefront-header-search" role="search" onSubmit={submitSearch}>
+      <button ref={searchMenuButtonRef} type="button" className="storefront-search-menu-button" onClick={toggleMenu} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="mobile-menu">{menuOpen ? <X/> : <Menu/>}</button>
       <label htmlFor="header-product-search-mobile" className="sr-only">Search products</label>
       <div className="storefront-header-search-field">
         <Search aria-hidden="true" size={22}/>
@@ -93,6 +120,6 @@ export function Navbar({ onCartIconReady }: NavbarProps) {
       </div>
       <button type="submit" className="storefront-search-submit">Search</button>
     </form>
-    {menuOpen && <><button type="button" className="storefront-menu-backdrop" onClick={() => setMenuOpen(false)} aria-label="Close menu"/><nav id="mobile-menu" className="storefront-mobile-menu" aria-label="Mobile navigation">{mobileLinks.map((link) => <Link key={link.label} to={link.href} className={link.accent ? 'is-accent' : ''}>{link.label}<span aria-hidden="true">↗</span></Link>)}</nav></>}
+    {menuOpen && <><button type="button" className="storefront-menu-backdrop" onClick={closeMenu} aria-label="Close menu"/><nav ref={mobileMenuRef} id="mobile-menu" className="storefront-mobile-menu" aria-label="Mobile navigation">{mobileLinks.map((link) => <Link key={link.label} to={link.href} onClick={closeMenu} className={link.accent ? 'is-accent' : ''}>{link.label}<span aria-hidden="true">↗</span></Link>)}</nav></>}
   </header>;
 }

@@ -301,6 +301,7 @@ body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSyst
 .storefront-icon svg { width: 25px; height: 25px; stroke-width: 1.6; }
 .storefront-count { position: absolute; top: -6px; right: -8px; display: grid; min-width: 17px; height: 17px; place-items: center; border-radius: 50%; background: #762b38; padding: 0 4px; color: #fff; font-size: 9px; }
 .storefront-menu-button { display: none; }
+.storefront-search-menu-button { display: none; flex: 0 0 42px; height: 42px; place-items: center; }
 .storefront-nav { grid-column: 2; grid-row: 1; display: flex; align-items: center; justify-content: center; gap: clamp(.75rem, 1.2vw, 1.5rem); white-space: nowrap; }
 .storefront-nav a { font-size: 12px; font-weight: 400; letter-spacing: .045em; text-transform: uppercase; }
 .storefront-nav a:hover, .storefront-nav .is-accent { color: #9a392f; }
@@ -463,8 +464,30 @@ body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSyst
   .storefront-menu-button { display: grid; grid-column: 1; grid-row: 1; width: 42px; height: 42px; place-items: center; justify-self: start; }
   .storefront-header-search-inline { grid-column: 3; }
   .storefront-actions { grid-column: 4; }
+  .storefront-menu-backdrop { display: block; position: fixed; inset: 82px 0 0; background: rgb(0 0 0 / .35); }
+  .storefront-mobile-menu { display: grid; position: fixed; top: 82px; bottom: 0; left: 0; width: min(88vw, 380px); overflow-y: auto; overscroll-behavior: contain; background: #fff; padding: 12px 22px calc(28px + env(safe-area-inset-bottom)); box-shadow: 12px 0 30px rgb(0 0 0 / .12); }
+  .storefront-mobile-menu a { display: flex; min-height: 48px; align-items: center; justify-content: space-between; border-bottom: 1px solid #eee7df; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+  .storefront-mobile-menu .is-accent { color: #9a392f; }
   .storefront-footer-inner { grid-template-columns: minmax(240px, 1fr) minmax(300px, 1fr); }
   .storefront-footer-contact { grid-column: 1 / -1; border-top: 1px solid #343434; border-left: 0; padding-top: 28px; padding-left: 0; }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .storefront-brand-row { height: 64px; grid-template-columns: 42px minmax(88px, 112px) minmax(0, 1fr) auto; gap: 8px; padding-inline: 12px; }
+  .storefront-logo { width: 100%; }
+  .storefront-logo img { width: 100%; height: auto; max-height: 44px; object-fit: contain; }
+  .storefront-menu-button { width: 40px; height: 40px; }
+  .storefront-menu-button svg, .storefront-icon svg { width: 20px; height: 20px; }
+  .storefront-header-search-inline { width: 100%; height: 40px; gap: 8px; border-radius: 8px; padding-inline: 11px; }
+  .storefront-header-search-inline input { font-size: 12px; }
+  .storefront-actions { gap: 0; }
+  .storefront-icon { width: 40px; height: 40px; }
+  .storefront-menu-backdrop { inset-block-start: 68px; }
+  .storefront-mobile-menu { top: 68px; }
+}
+
+@media (min-width: 768px) and (max-width: 899px) {
+  .storefront-icon[aria-label="View your orders"] { display: none; }
 }
 
 @media (min-width: 1280px) {
@@ -481,6 +504,7 @@ body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSyst
   .storefront-header.is-searching .storefront-header-search { display: flex; }
   .storefront-header-search-inline { display: none; }
   .storefront-header-search { height: 64px; padding: 6px 10px; }
+  .storefront-header.is-searching .storefront-search-menu-button { display: grid; }
   .storefront-header-search-field { height: 50px; padding: 0 13px; }
   .storefront-header-search-field input { font-size: 14px; }
   .storefront-logo img { height: 48px; max-width: 120px; }
@@ -489,9 +513,10 @@ body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSyst
   .storefront-menu-button { display: grid; grid-column: 1; grid-row: 1; width: 42px; height: 42px; place-items: center; justify-self: start; }
   .storefront-menu-button svg, .storefront-icon svg { width: 21px; height: 21px; }
   .storefront-icon { width: 34px; }
+  .storefront-icon[aria-label="View your orders"] { display: none; }
   .storefront-nav { display: none; }
-  .storefront-menu-backdrop { display: block; position: fixed; inset: 72px 0 0; background: rgb(0 0 0 / .35); }
-  .storefront-mobile-menu { display: grid; position: absolute; top: 72px; left: 0; width: min(88vw, 380px); max-height: calc(100vh - 72px); overflow: auto; background: #fff; padding: 12px 22px 28px; }
+  .storefront-menu-backdrop { display: block; position: fixed; inset: 68px 0 0; background: rgb(0 0 0 / .35); }
+  .storefront-mobile-menu { display: grid; position: fixed; top: 68px; bottom: 0; left: 0; width: min(88vw, 380px); overflow-y: auto; overscroll-behavior: contain; background: #fff; padding: 12px 22px calc(28px + env(safe-area-inset-bottom)); box-shadow: 12px 0 30px rgb(0 0 0 / .12); }
   .storefront-mobile-menu a { display: flex; min-height: 48px; align-items: center; justify-content: space-between; border-bottom: 1px solid #eee7df; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
   .storefront-mobile-menu .is-accent { color: #9a392f; }
   .storefront-benefits { padding-block: 6px; }

@@ -62,11 +62,11 @@ test('desktop and tablet keep a compact search inside the navigation bar', () =>
   assert.match(styles, /@media \(min-width: 768px\) and \(max-width: 1279px\)[\s\S]*\.storefront-nav\s*\{[^}]*display:\s*none;/);
 });
 
-test('desktop and tablet navigation use a compact height while mobile keeps its existing height', () => {
+test('desktop and tablet navigation use compact heights while mobile keeps its existing height', () => {
   assert.match(styles, /\.storefront-brand-row\s*\{[^}]*height:\s*78px;/s);
   assert.match(styles, /\.storefront-logo img\s*\{[^}]*height:\s*58px;/s);
   assert.match(styles, /@media \(max-width: 767px\)[\s\S]*\.storefront-brand-row\s*\{[^}]*height:\s*68px;/s);
-  assert.match(layout, /pt-\[72px\]\s+md:pt-\[82px\]/);
+  assert.match(layout, /pt-\[72px\]\s+md:pt-\[68px\]\s+lg:pt-\[82px\]/);
 });
 
 test('hero rotates through every live category and each banner opens that category', () => {
