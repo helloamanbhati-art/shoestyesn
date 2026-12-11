@@ -17,6 +17,7 @@ import { getCheckoutSubmitState } from '../checkout/checkoutSubmitState';
 import { isCheckoutQuoteReady } from '../checkout/checkoutQuoteState';
 import { getEuShoeSize, isFootwearProduct } from '../utils/womenShoeSizes';
 import { getCloudinaryImageUrl } from '../utils/cloudinaryImage';
+import { getCheckoutBackNavigation } from '../checkout/checkoutBackNavigation';
 
 interface FormData {
   firstName: string; lastName: string; email: string; phone: string;
@@ -180,6 +181,15 @@ export function Checkout() {
     setForm((current) => ({ ...current, [event.target.id]: event.target.value }));
   };
 
+  const returnFromCheckout = () => {
+    const destination = getCheckoutBackNavigation(isBuyNow, window.history.state?.idx);
+    if (destination.type === 'history') {
+      navigate(destination.delta);
+      return;
+    }
+    navigate(destination.to);
+  };
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!isComplete(form)) {
@@ -244,7 +254,10 @@ export function Checkout() {
 
   return (
     <div className="flex-1 p-4 md:p-8 max-w-7xl mx-auto">
-      <Link to="/cart"><Button variant="ghost" className="mb-4"><ArrowLeft className="size-4 mr-2" />Back to Cart</Button></Link>
+      <Button type="button" variant="ghost" className="mb-4" onClick={returnFromCheckout}>
+        <ArrowLeft className="size-4 mr-2" aria-hidden="true" />
+        {isBuyNow ? 'Back to product' : 'Back to Cart'}
+      </Button>
       <h1 className="text-xl md:text-2xl mb-6">Checkout</h1>
       {!isAuthenticated && (
         <section className="mb-6 border bg-muted/30 p-4" aria-labelledby="guest-checkout-heading">
